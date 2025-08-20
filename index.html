@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>ASCII Art & Prompt Editor</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/theme/monokai.min.css">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container-fluid container-box">
+        <div class="row">
+            <!-- Left Panel -->
+            <div class="col-4 left-panel" id="leftPanel">
+                <div class="d-flex align-items-center mb-3">
+                    <button class="btn btn-sm btn-outline-secondary me-2" id="toggleLeftPanel" title="Toggle Panel">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    <div id="leftPanelHeaderContent" class="flex-grow-1">
+                        <h5 class="mb-0 fw-bold">ASCII Art & Prompt Editor</h5>
+                    </div>
+                </div>
+                <div id="leftPanelContent">
+                    <!-- File Drop Zone -->
+                    <div id="dropZone">Drag & drop files here or click to upload<br>(Supports .txt / .md / .json)</div>
+                    <input type="file" id="fileInput" accept=".txt,.md,.json" multiple hidden>
+
+                    <!-- Real-time Stats -->
+                    <div class="mt-3">
+                        <h6>Real-time Statistics</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item">Characters: <span id="charCount">0</span></li>
+                            <li class="list-group-item">Words: <span id="wordCount">0</span></li>
+                            <li class="list-group-item">Lines: <span id="lineCount">0</span></li>
+                            <li class="list-group-item">Token Estimate: <span id="tokenCount">0</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Color Controls -->
+                    <div class="mt-3">
+                        <h6>Highlight Color</h6>
+                        <div id="colorControls" class="d-flex flex-wrap align-items-center gap-2">
+                            <!-- Preset Swatches -->
+                            <button class="color-swatch" style="background-color: #fafa6e;" onclick="applyHighlight('#fafa6e')"></button>
+                            <button class="color-swatch" style="background-color: #a6f6a8;" onclick="applyHighlight('#a6f6a8')"></button>
+                            <button class="color-swatch" style="background-color: #a5d5f8;" onclick="applyHighlight('#a5d5f8')"></button>
+                            <button class="color-swatch" style="background-color: #f8b4d4;" onclick="applyHighlight('#f8b4d4')"></button>
+                            <button class="color-swatch" style="background-color: #f8c4a4;" onclick="applyHighlight('#f8c4a4')"></button>
+                            <button class="color-swatch" style="background-color: #d8b4f8;" onclick="applyHighlight('#d8b4f8')"></button>
+                            <button class="color-swatch" style="background-color: #b4f8f8;" onclick="applyHighlight('#b4f8f8')"></button>
+                            <button class="color-swatch" style="background-color: #f8b4b4;" onclick="applyHighlight('#f8b4b4')"></button>
+                            <!-- Custom Color Picker -->
+                            <label for="colorPicker" class="ms-2">color:</label>
+                            <input type="color" id="colorPicker" class="form-control-color" value="#ffff00" title="Select custom color">
+                            <!-- Clear Button -->
+                            <button class="btn btn-sm btn-outline-danger ms-auto" onclick="clearHighlight()">Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Export & Settings -->
+                    <div class="mt-3">
+                        <h6>Export & Settings</h6>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" onclick="exportData('csv')">Export CSV</button>
+                            <button class="btn btn-secondary" onclick="exportData('json')">Export JSON</button>
+                            <button class="btn btn-outline-dark" onclick="toggleTheme()">Toggle Theme</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Panel -->
+            <div class="col-8 right-panel" id="rightPanel">
+                <div class="editor-toolbar" id="asciiToolbar">
+                    <div class="btn-group me-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('box')">Box</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('roundedBox')">Rounded Box</button>
+                    </div>
+                    <div class="btn-group me-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('hLine')">─</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('vLine')">│</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('downRight')">┌</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('downLeft')">┐</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('upRight')">└</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('upLeft')">┘</button>
+                    </div>
+                    <div class="btn-group me-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('arrowRight')">→</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('arrowLeft')">←</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('arrowUp')">↑</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="insertShape('arrowDown')">↓</button>
+                    </div>
+                    <div class="btn-group me-2">
+                         <button class="btn btn-sm btn-outline-secondary" onclick="mdAction('undo')" title="Undo"><i class="fa fa-undo"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="mdAction('redo')" title="Redo"><i class="fa fa-repeat"></i></button>
+                    </div>
+                    <div class="btn-group me-2">
+                        <select id="fontSelector" class="form-select form-select-sm">
+                            <option value="'Courier New', Courier, monospace" selected>Courier New</option>
+                            <option value="Consolas, 'Courier New', monospace">Consolas</option>
+                            <option value="Menlo, Monaco, 'Courier New', monospace">Menlo</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="'Times New Roman', Times, serif">Times</option>
+                            <option value="Verdana, sans-serif">Verdana</option>
+                        </select>
+                    </div>
+                    <div class="btn-group me-2 align-items-center">
+                        <label for="textColorPicker" class="form-label mb-0 me-1 small">Text:</label>
+                        <input type="color" id="textColorPicker" class="form-control-color" value="#e0e0e0" title="Select text color">
+                    </div>
+                    <div class="btn-group me-2">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="wrapWithBrackets('()')">( )</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="wrapWithBrackets('[]')">[ ]</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="wrapWithBrackets('{}')">{ }</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="wrapWithBrackets('<>')">< ></button>
+                    </div>
+                    <div class="btn-group ms-auto">
+                        <button class="btn btn-sm btn-success" onclick="wrapForPrompt()" title="Wrap for Prompt">Wrap for Prompt</button>
+                    </div>
+                </div>
+                <textarea id="textInput" placeholder="Enter or paste text here..."></textarea>
+                <div class="text-controls">
+                    <button class="btn btn-sm btn-outline-primary" onclick="resizeText('+')" title="Zoom In">+</button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="resizeText('-')" title="Zoom Out">-</button>
+                    <button class="btn btn-sm btn-outline-success" onclick="copyText()" title="Copy all text">Copy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- This modal is currently not used, but kept for potential future features -->
+    <div class="modal fade" id="replaceModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Find & Replace</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="findInput" class="form-label">Find</label>
+                        <input type="text" class="form-control" id="findInput">
+                    </div>
+                    <div class="mb-3">
+                        <label for="replaceInput" class="form-label">Replace with</label>
+                        <input type="text" class="form-control" id="replaceInput">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="performReplace()">Replace All</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/markdown/markdown.min.js"></script>
+    <!-- Custom Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>

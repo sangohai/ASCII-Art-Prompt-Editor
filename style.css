@@ -1,0 +1,165 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.container-box {
+    margin: 5px;
+}
+
+.left-panel {
+    border-right: 1px solid #ddd;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.right-panel {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative; /* Needed for absolute positioning of children */
+}
+
+.editor-toolbar {
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    background-color: #f8f9fa;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    align-items: center;
+}
+
+textarea#textInput {
+    display: none; /* Hide original textarea */
+}
+
+/* CodeMirror adjustments */
+.CodeMirror {
+    flex: 1;
+    border: 1px solid #ccc;
+    border-radius: 0 0 6px 6px;
+    font-family: 'Courier New', Courier, monospace; /* Essential for ASCII art */
+    font-size: 14px; /* Set a consistent font size */
+}
+
+.text-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 40px; /* Moved further left */
+    display: flex;
+    gap: 5px;
+    background-color: rgba(255, 255, 255, 0.8);
+    padding: 5px;
+    border-radius: 5px;
+    z-index: 10;
+}
+
+.text-controls .btn {
+    width: 45px;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0; /* Remove padding to rely on fixed size */
+}
+
+.color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    transition: transform 0.1s ease-in-out;
+}
+
+.color-swatch:hover {
+    transform: scale(1.1);
+    border-color: #000;
+}
+
+#colorControls .form-control-color {
+    width: 40px;
+    height: 24px;
+    padding: 0.1rem;
+}
+
+#dropZone {
+    border: 2px dashed #aaa;
+    padding: 20px;
+    text-align: center;
+    color: #666;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    background-color: #f9f9f9;
+    cursor: pointer;
+}
+
+#dropZone.dragover {
+    border-color: #007bff;
+    background-color: #eef6ff;
+}
+
+/* --- Dark Theme --- */
+body.bg-dark {
+    background-color: #212529 !important;
+    color: #dee2e6 !important;
+}
+
+.bg-dark .list-group-item {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #dee2e6;
+}
+
+.bg-dark .editor-toolbar {
+    background-color: #343a40;
+    border-color: #495057;
+}
+
+.bg-dark textarea,
+.bg-dark #dropZone,
+.bg-dark .modal-content {
+    background-color: #2b3035;
+    color: #dee2e6;
+    border-color: #495057;
+}
+
+.bg-dark .text-controls {
+    background-color: rgba(43, 48, 53, 0.8);
+}
+
+.bg-dark #dropZone {
+    color: #adb5bd;
+}
+
+.bg-dark .btn-outline-primary,
+.bg-dark .btn-outline-secondary,
+.bg-dark .btn-outline-dark,
+.bg-dark .btn-outline-success {
+    color: #dee2e6;
+    border-color: #495057;
+}
+
+.bg-dark .btn-outline-primary:hover,
+.bg-dark .btn-outline-secondary:hover,
+.bg-dark .btn-outline-dark:hover,
+.bg-dark .btn-outline-success:hover {
+    background-color: #495057;
+}
+
+.bg-dark .modal-header,
+.bg-dark .modal-footer {
+    border-bottom-color: #495057;
+    border-top-color: #495057;
+}
+
+/* CodeMirror Dark Theme Adjustments */
+.bg-dark .CodeMirror {
+    border-color: #495057;
+}
+
+.bg-dark .cm-s-monokai {
+    background-color: #2b3035;
+    color: #dee2e6;
+}
