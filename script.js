@@ -234,17 +234,17 @@ window.addEventListener('DOMContentLoaded', () => {
             leftPanelHeaderContent.style.display = 'block';
             leftPanelContent.style.display = 'block';
             leftPanel.classList.remove('col-auto', 'pe-0');
-            leftPanel.classList.add('col-4');
+            leftPanel.classList.add('col-lg-4');
             rightPanel.classList.remove('col');
-            rightPanel.classList.add('col-8');
+            rightPanel.classList.add('col-lg-8');
             toggleLeftPanel.innerHTML = '<i class="fa fa-chevron-left"></i>';
         } else {
             // Hide header and content
             leftPanelHeaderContent.style.display = 'none';
             leftPanelContent.style.display = 'none';
-            leftPanel.classList.remove('col-4');
+            leftPanel.classList.remove('col-lg-4');
             leftPanel.classList.add('col-auto', 'pe-0');
-            rightPanel.classList.remove('col-8');
+            rightPanel.classList.remove('col-lg-8');
             rightPanel.classList.add('col');
             toggleLeftPanel.innerHTML = '<i class="fa fa-chevron-right"></i>';
         }
